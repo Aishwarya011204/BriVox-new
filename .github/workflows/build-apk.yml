@@ -14,7 +14,7 @@ jobs:
           java-version: 21
       - run: |
           cat << 'EOF' > .env
-          GROQ_API_KEY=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
+          VITE_GROQ_API_KEY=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
           VITE_GROQ_MODEL=openai/gpt-oss-120b
           VITE_FIREBASE_API_KEY=AIzaSyDb-F8z1NkvmY4Q8Etazr-vhpJ96DSsc4U
           VITE_FIREBASE_AUTH_DOMAIN=pfrnd-457d4.firebaseapp.com
@@ -23,6 +23,18 @@ jobs:
           VITE_FIREBASE_MESSAGING_SENDER_ID=344680173521
           VITE_FIREBASE_APP_ID=1:344680173521:web:02266b2bf8dd7fe1205af0
           EOF
+          node -e '
+            const fs = require("fs");
+            let code = fs.readFileSync("src/ai.js", "utf8");
+            code = code.replace(
+              "const URL = '\''/api/groq/chat/completions'\'' // proxied by Vite; key is added server-side",
+              "const GROQ_KEY = import.meta.env.VITE_GROQ_API_KEY\nconst URL = GROQ_KEY ? '\''https://api.groq.com/openai/v1/chat/completions'\'' : '\''/api/groq/chat/completions'\''"
+            ).replace(
+              "headers: { '\''Content-Type'\'': '\''application/json'\'' }",
+              "headers: { '\''Content-Type'\'': '\''application/json'\'', ...(GROQ_KEY && { Authorization: `Bearer ${GROQ_KEY}` }) }"
+            );
+            fs.writeFileSync("src/ai.js", code);
+          '
           npm install
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npm run build
