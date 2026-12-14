@@ -13,6 +13,16 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: |
+          cat << 'EOF' > .env
+          GROQ_API_KEY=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
+          VITE_GROQ_MODEL=openai/gpt-oss-120b
+          VITE_FIREBASE_API_KEY=AIzaSyDb-F8z1NkvmY4Q8Fta7r-vhpJ96DSsc4U
+          VITE_FIREBASE_AUTH_DOMAIN=pfrnd-457d4.firebaseapp.com
+          VITE_FIREBASE_PROJECT_ID=pfrnd-457d4
+          VITE_FIREBASE_STORAGE_BUCKET=pfrnd-457d4.firebasestorage.app
+          VITE_FIREBASE_MESSAGING_SENDER_ID=344680173521
+          VITE_FIREBASE_APP_ID=1:344680173521:web:02266b2bf8dd7fe1205af0
+          EOF
           npm install
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npm run build
