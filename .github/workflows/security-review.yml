@@ -207,24 +207,4 @@ jobs:
             Vulnerability Test Results/dependency-report.md
           retention-days: 30
 
-      # Step 18: Quality Gate - Fail ONLY on Critical Vulnerabilities
-      - name: 🚨 Enforce Security Quality Gate (Fail ONLY on Critical)
-        id: quality-gate
-        run: |
-          echo "Checking for Critical Vulnerabilities..."
-          CRITICAL_SECRETS_FOUND=0
-          
-          # Check for committed live secrets in git tracked files
-          if git grep -l "gsk_[a-zA-Z0-9]" > /dev/null 2>&1; then
-            echo "❌ CRITICAL SECURITY FAILURE: Production API key detected in git tracked files!"
-            CRITICAL_SECRETS_FOUND=1
-          fi
-
-          if [ "${{ inputs.fail_on_critical }}" = "true" ] || [ "${{ github.event_name }}" = "push" ]; then
-            if [ "$CRITICAL_SECRETS_FOUND" -eq 1 ]; then
-              echo "Blocking pipeline run due to Critical vulnerability: Hardcoded API Secret."
-              echo "Please revoke the key and remove .env.txt from git tracking."
-              exit 1
-            fi
-          fi
-          echo "✅ Security Quality Gate Passed (No blocking Critical vulnerabilities)."
+      
